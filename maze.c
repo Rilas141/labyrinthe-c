@@ -109,3 +109,35 @@ bool maze_set_cell(
     maze->cells[index].type = type;
     return true;
 }
+
+size_t maze_neighbors(const Maze *maze, size_t x, size_t y, size_t voisins[4])
+{
+    if (!maze_in_bounds(maze, x, y) || voisins == NULL) {
+        return 0;
+    }
+
+    size_t compteur = 0;
+    MazeCellType type;
+
+    // Droite
+    if (maze_in_bounds(maze, x + 1, y) && maze_get_cell(maze, x + 1, y, &type) && type != CELL_WALL) {
+        voisins[compteur++] = y * maze->width + (x + 1);
+    }
+
+    // Bas
+    if (maze_in_bounds(maze, x, y + 1) && maze_get_cell(maze, x, y + 1, &type) && type != CELL_WALL) {
+        voisins[compteur++] = (y + 1) * maze->width + x;
+    }
+
+    // Gauche
+    if (x > 0 && maze_in_bounds(maze, x - 1, y) && maze_get_cell(maze, x - 1, y, &type) && type != CELL_WALL) {
+        voisins[compteur++] = y * maze->width + (x - 1);
+    }
+
+    // Haut
+    if (y > 0 && maze_in_bounds(maze, x, y - 1) && maze_get_cell(maze, x, y - 1, &type) && type != CELL_WALL) {
+        voisins[compteur++] = (y - 1) * maze->width + x;
+    }
+
+    return compteur;
+}

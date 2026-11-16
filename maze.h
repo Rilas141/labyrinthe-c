@@ -40,4 +40,7 @@ bool maze_set_cell(
     MazeCellType type
 );
 
+
+size_t maze_neighbors(const Maze *maze, size_t x, size_t y, size_t voisins[4]);
+
 #endif
