@@ -1,0 +1,10 @@
+*.exe
+*.o
+*.d
+labyrinthe
+test_core
+test_solver
+test.txt
+labyrinthe.txt
+_test_*.txt
+*.stackdump
