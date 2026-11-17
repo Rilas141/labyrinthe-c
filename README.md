@@ -15,8 +15,7 @@ chargement d'un labyrinthe au format texte.
 - `Makefile` : compilation de l'application et des tests.
 
 Les fichiers du moteur et `test_solver.c` restent ceux de la branche
-`moteur-bfs`. Les ajouts d'interface et d'integration ont ete prepares avec
-assistance IA et doivent etre relus et compris avant presentation.
+`moteur-bfs`.
 
 ## Moteur (Fathnel)
 
