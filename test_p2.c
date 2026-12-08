@@ -34,7 +34,18 @@ static int test_pile(void)
    1, 2, 3, 4, 5 (premier entré, premier sorti). Penser à file_vide. */
 static int test_file(void)
 {
-    int ok = 0;
+    File *f = file_creer(sizeof(int));
+    int ok = (f != NULL);
+    for (int i = 1; ok && i <= 5; i++) {
+        ok = file_enfiler(f, &i);
+    }
+    for (int attendu = 1; ok && attendu <= 5; attendu++) {
+        int x;
+        ok = file_defiler(f, &x) && x == attendu;
+    }
+    ok = ok && file_vide(f);
+    file_liberer(&f);
+    ok = ok && (f == NULL);
     printf("File (1, 2, 3, 4, 5)         : %s\n", ok ? "OK" : "ECHEC");
     return ok;
 }

@@ -106,35 +106,52 @@ void pile_liberer(Pile **pile)
 File *file_creer(size_t taille_element)
 {
     /* Comme pile_creer, avec tete = queue = capacite = 0. */
-    (void)taille_element;
-    return NULL;
+    File *file = malloc(sizeof(File));
+    if (file == NULL) {
+        return NULL;
+    }
+    file->donnees = NULL;
+    file->taille_element = taille_element;
+    file->capacite = 0;
+    file->tete = 0;
+    file->queue = 0;
+    return file;
 }
 
 bool file_enfiler(File *file, const void *element)
 {
     /* agrandir(... file->queue ...), memcpy à l'indice queue, queue++. */
-    (void)file;
-    (void)element;
-    return false;
+    if (!agrandir(&file->donnees, &file->capacite, file->queue, file->taille_element)) {
+        return false;
+    }
+    memcpy(adresse(file->donnees, file->queue, file->taille_element), element, file->taille_element);
+    file->queue++;
+    return true;
 }
 
 bool file_defiler(File *file, void *sortie)
 {
     /* Vide si tete == queue. Sinon memcpy depuis l'indice tete, tete++. */
-    (void)file;
-    (void)sortie;
-    return false;
+    if (file->tete == file->queue) {
+        return false;
+    }
+    memcpy(sortie, adresse(file->donnees, file->tete, file->taille_element), file->taille_element);
+    file->tete++;
+    return true;
 }
 
 bool file_vide(const File *file)
 {
-    (void)file;
-    return true;
+    return file->tete == file->queue;
 }
 
 void file_liberer(File **file)
 {
-    (void)file;
+    if (file != NULL && *file != NULL) {
+        free((*file)->donnees);
+        free(*file);
+        *file = NULL;
+    }
 }
 
 /* ===================================================================== */
