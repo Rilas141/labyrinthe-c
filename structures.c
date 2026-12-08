@@ -165,56 +165,96 @@ void file_liberer(File **file)
 /* Échange les éléments i et j, octet par octet (aucune allocation). */
 static void echanger(Tas *tas, size_t i, size_t j)
 {
-    /* unsigned char *a = adresse(..., i, ...), *b = adresse(..., j, ...) ;
-       pour k de 0 à taille_element : échanger a[k] et b[k] avec une variable
-       temporaire unsigned char. */
-    (void)tas;
-    (void)i;
-    (void)j;
+    unsigned char *a = adresse(tas->donnees, i, tas->taille_element);
+    unsigned char *b = adresse(tas->donnees, j, tas->taille_element);
+    for (size_t k = 0; k < tas->taille_element; k++) {
+        unsigned char tmp = a[k];
+        a[k] = b[k];
+        b[k] = tmp;
+    }
 }
 
 Tas *tas_creer(size_t taille_element, int (*comparer)(const void *a, const void *b))
 {
     /* Comme pile_creer, et on range la fonction comparer dans la structure. */
-    (void)taille_element;
-    (void)echanger;  /* à supprimer quand echanger sera utilisée */
-    (void)comparer;
-    return NULL;
+    Tas *tas = malloc(sizeof(Tas));
+    if (tas == NULL) return NULL;
+    tas->donnees = NULL;
+    tas->capacite = 0;
+    tas->taille_element = taille_element;
+    tas->nombre = 0;
+    tas->comparer = comparer;
+    return tas;
 }
 
 bool tas_inserer(Tas *tas, const void *element)
 {
     /* 1. agrandir, puis memcpy de l'élément à la fin (indice nombre), nombre++.
-       2. Le faire REMONTER : i = nombre - 1 ;
-          tant que i > 0 et que l'élément i est plus petit que son parent
-          (comparer(adresse i, adresse parent) < 0) : echanger(i, parent), i = parent. */
-    (void)tas;
-    (void)element;
-    return false;
+    2. Le faire REMONTER : i = nombre - 1 ;
+    tant que i > 0 et que l'élément i est plus petit que son parent (comparer(adresse i, adresse parent) < 0) : echanger(i, parent), i = parent. */
+    if (!agrandir(&tas->donnees, &tas->capacite, tas->nombre, tas->taille_element))
+        return false;
+    memcpy(adresse(tas->donnees, tas->nombre, tas->taille_element), element, tas->taille_element);
+    size_t i = tas->nombre;
+    tas->nombre++;
+    while (i > 0) {
+        size_t parent = (i - 1) / 2;
+        if (tas->comparer(adresse(tas->donnees, i, tas->taille_element),
+                           adresse(tas->donnees, parent, tas->taille_element)) >= 0)
+            break;
+        echanger(tas, i, parent);
+        i = parent;
+    }
+    return true;
 }
 
 bool tas_extraire(Tas *tas, void *sortie)
 {
     /* 1. Tas vide : false.
-       2. memcpy de la racine (indice 0) vers sortie.
-       3. nombre-- ; si nombre > 0 : copier le dernier élément (indice nombre)
-          à l'indice 0.
-       4. Le faire DESCENDRE : i = 0 ; à chaque tour, chercher le plus petit
-          parmi i, son enfant gauche et son enfant droit (s'ils existent,
-          c'est-à-dire si leur indice < nombre). Si c'est i : arrêter.
-          Sinon echanger(i, plus_petit) et i = plus_petit. */
-    (void)tas;
-    (void)sortie;
-    return false;
+    2. memcpy de la racine (indice 0) vers sortie.
+    3. nombre-- ; si nombre > 0 : copier le dernier élément (indice nombre)
+    à l'indice 0.
+    4. Le faire DESCENDRE : i = 0 ; à chaque tour, chercher le plus petit parmi i, son enfant gauche et son enfant droit (s'ils existent, c'est-à-dire si leur indice < nombre). Si c'est i : arrêter.
+    Sinon echanger(i, plus_petit) et i = plus_petit. */
+    if (tas_vide(tas))
+        return false;
+    memcpy(sortie, adresse(tas->donnees, 0, tas->taille_element), tas->taille_element);
+    tas->nombre--;
+    if (tas->nombre > 0)
+        memcpy(adresse(tas->donnees, 0, tas->taille_element),
+               adresse(tas->donnees, tas->nombre, tas->taille_element),
+               tas->taille_element);
+    size_t i = 0;
+    while (i < tas->nombre) {
+        size_t gauche = 2 * i + 1;
+        size_t droite = 2 * i + 2;
+        size_t plus_petit = i;
+        if (gauche < tas->nombre &&
+            tas->comparer(adresse(tas->donnees, gauche, tas->taille_element),
+                          adresse(tas->donnees, plus_petit, tas->taille_element)) < 0)
+            plus_petit = gauche;
+        if (droite < tas->nombre &&
+            tas->comparer(adresse(tas->donnees, droite, tas->taille_element),
+                          adresse(tas->donnees, plus_petit, tas->taille_element)) < 0)
+            plus_petit = droite;
+        if (plus_petit == i)
+            break;
+        echanger(tas, i, plus_petit);
+        i = plus_petit;
+    }
+    return true;
 }
 
 bool tas_vide(const Tas *tas)
 {
-    (void)tas;
-    return true;
+    return tas == NULL || tas->nombre == 0;
 }
 
 void tas_liberer(Tas **tas)
 {
-    (void)tas;
+    if (tas && *tas) {
+        free((*tas)->donnees);
+        free(*tas);
+        *tas = NULL;
+    }
 }

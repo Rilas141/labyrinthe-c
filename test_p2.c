@@ -61,8 +61,20 @@ static int comparer_int(const void *a, const void *b)
 /* À écrire : insérer 5, 3, 8, 1, 9, 2 ; extraire doit donner 1, 2, 3, 5, 8, 9. */
 static int test_tas(void)
 {
-    int ok = 0;
-    (void)comparer_int;  /* à supprimer quand le test sera écrit */
+    Tas *t = tas_creer(sizeof(int), comparer_int);
+    int ok = (t != NULL);
+    int valeurs[] = {5, 3, 8, 1, 9, 2};
+    for (size_t i = 0; ok && i < sizeof(valeurs)/sizeof(valeurs[0]); i++) {
+        ok = tas_inserer(t, &valeurs[i]);
+    }
+    int attendu[] = {1, 2, 3, 5, 8, 9};
+    for (size_t i = 0; ok && i < sizeof(attendu)/sizeof(attendu[0]); i++) {
+        int x;
+        ok = tas_extraire(t, &x) && x == attendu[i];
+    }
+    ok = ok && tas_vide(t);
+    tas_liberer(&t);
+    ok = ok && (t == NULL);
     printf("Tas (1, 2, 3, 5, 8, 9)       : %s\n", ok ? "OK" : "ECHEC");
     return ok;
 }
