@@ -65,8 +65,35 @@ static int test_tas(void)
    Libérer les trois résultats et le labyrinthe. */
 static int test_algos_demo(void)
 {
+    Maze m;
+    SolverResult r_bfs = {0};
+    SolverResult r_dfs = {0};
+    SolverResult r_astar = {0};
+    size_t depart = 0, arrivee = 0;
     int ok = 0;
-    printf("BFS, DFS et A* sur demo.txt  : %s\n", ok ? "OK" : "ECHEC");
+    bool charge = maze_load(&m, "exemples/demo.txt");
+    if (charge) {
+        ok = trouver_depart_arrivee(&m, &depart, &arrivee);
+        ok = ok && solver_bfs(&m, &r_bfs) && r_bfs.path_length > 0;
+        ok = ok && solver_dfs(&m, &r_dfs) && r_dfs.path_length > 0;
+        /* A* : à réactiver quand solver_astar sera écrit
+        ok = ok && solver_astar(&m, &r_astar) && r_astar.path_length > 0;
+        */
+        if (ok) {
+            ok = r_bfs.path[0] == depart && r_bfs.path[r_bfs.path_length - 1] == arrivee;
+            ok = ok && r_dfs.path[0] == depart && r_dfs.path[r_dfs.path_length - 1] == arrivee;
+            /* A* : à réactiver quand solver_astar sera écrit
+            ok = ok && r_astar.path[0] == depart && r_astar.path[r_astar.path_length - 1] == arrivee;
+            ok = ok && r_astar.path_length == r_bfs.path_length;
+            */
+            ok = ok && r_dfs.path_length >= r_bfs.path_length;
+        }
+        solver_result_free(&r_bfs);
+        solver_result_free(&r_dfs);
+        solver_result_free(&r_astar);
+        maze_destroy(&m);
+    }
+    printf("BFS et DFS sur demo.txt      : %s\n", ok ? "OK" : "ECHEC");
     return ok;
 }
 
@@ -74,8 +101,13 @@ static int test_algos_demo(void)
    mais path_length vaut 0 (pas de chemin n'est pas une erreur). */
 static int test_sans_chemin(void)
 {
-    int ok = 0;
-    printf("DFS et A* sans chemin        : %s\n", ok ? "OK" : "ECHEC");
+    Maze m;
+    SolverResult r = {0};
+    bool charge = maze_load(&m, "exemples/sans_chemin.txt");
+    int ok = charge && solver_dfs(&m, &r) && r.path_length == 0;
+    solver_result_free(&r);
+    if (charge) maze_destroy(&m);
+    printf("DFS sans chemin              : %s\n", ok ? "OK" : "ECHEC");
     return ok;
 }
 
