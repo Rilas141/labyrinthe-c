@@ -1,0 +1,92 @@
+/* Tests du rendu final (P2) : structures génériques, DFS et A*.
+   Chaque test affiche OK ou ECHEC, comme test_solver.c.
+   À lancer avec : make test_p2  (puis sous Ubuntu : valgrind ./test_p2). */
+#include "maze.h"
+#include "maze_io.h"
+#include "solver.h"
+#include "structures.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+/* MODÈLE : empiler 1, 2, 3, 4, 5 puis dépiler doit donner 5, 4, 3, 2, 1. */
+static int test_pile(void)
+{
+    Pile *p = pile_creer(sizeof(int));
+    int ok = (p != NULL);
+
+    for (int i = 1; ok && i <= 5; i++) {
+        ok = pile_empiler(p, &i);
+    }
+    for (int attendu = 5; ok && attendu >= 1; attendu--) {
+        int x;
+        ok = pile_depiler(p, &x) && x == attendu;
+    }
+    ok = ok && pile_vide(p);
+
+    pile_liberer(&p);
+    ok = ok && (p == NULL);
+    printf("Pile (5, 4, 3, 2, 1)         : %s\n", ok ? "OK" : "ECHEC");
+    return ok;
+}
+
+/* À écrire sur le modèle de test_pile : enfiler 1..5, défiler doit donner
+   1, 2, 3, 4, 5 (premier entré, premier sorti). Penser à file_vide. */
+static int test_file(void)
+{
+    int ok = 0;
+    printf("File (1, 2, 3, 4, 5)         : %s\n", ok ? "OK" : "ECHEC");
+    return ok;
+}
+
+/* Fonction de comparaison pour un tas d'int (à donner à tas_creer). */
+static int comparer_int(const void *a, const void *b)
+{
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+    return (x > y) - (x < y);   /* -1, 0 ou 1 sans risque de dépassement */
+}
+
+/* À écrire : insérer 5, 3, 8, 1, 9, 2 ; extraire doit donner 1, 2, 3, 5, 8, 9. */
+static int test_tas(void)
+{
+    int ok = 0;
+    (void)comparer_int;  /* à supprimer quand le test sera écrit */
+    printf("Tas (1, 2, 3, 5, 8, 9)       : %s\n", ok ? "OK" : "ECHEC");
+    return ok;
+}
+
+/* À écrire : charger "exemples/demo.txt", lancer solver_bfs, solver_dfs et
+   solver_astar. Vérifier :
+   - les trois renvoient true et trouvent un chemin (path_length > 0) ;
+   - chaque chemin commence par S et finit par E (path[0], path[path_length-1]) ;
+   - A* trouve un chemin de MÊME longueur que BFS (les deux sont optimaux) ;
+   - DFS trouve un chemin au moins aussi long que BFS.
+   Libérer les trois résultats et le labyrinthe. */
+static int test_algos_demo(void)
+{
+    int ok = 0;
+    printf("BFS, DFS et A* sur demo.txt  : %s\n", ok ? "OK" : "ECHEC");
+    return ok;
+}
+
+/* À écrire : sur "exemples/sans_chemin.txt", DFS et A* renvoient true
+   mais path_length vaut 0 (pas de chemin n'est pas une erreur). */
+static int test_sans_chemin(void)
+{
+    int ok = 0;
+    printf("DFS et A* sans chemin        : %s\n", ok ? "OK" : "ECHEC");
+    return ok;
+}
+
+int main(void)
+{
+    int reussis = 0;
+    reussis += test_pile();
+    reussis += test_file();
+    reussis += test_tas();
+    reussis += test_algos_demo();
+    reussis += test_sans_chemin();
+    printf("%d / 5 tests OK\n", reussis);
+    return reussis == 5 ? EXIT_SUCCESS : EXIT_FAILURE;
+}
