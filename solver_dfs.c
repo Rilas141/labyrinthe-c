@@ -1,9 +1,3 @@
-/* Recherche en profondeur (DFS) avec la pile générique.
-   Différence avec BFS : BFS range les cases à visiter dans une FILE (la plus
-   ancienne sort d'abord : on avance par distance croissante, le chemin trouvé
-   est le plus court). DFS les range dans une PILE (la plus récente sort
-   d'abord : on s'enfonce dans un couloir jusqu'au bout avant de revenir).
-   DFS trouve un chemin s'il en existe un, mais pas forcément le plus court. */
 #include "solver.h"
 #include "structures.h"
 

@@ -1,24 +1,15 @@
-/* Recherche A* avec le tas générique.
-   Idée : comme BFS, mais au lieu de sortir la case la plus ANCIENNE, on sort
-   celle qui a le plus petit f = g + h, où :
-   - g = nombre de pas depuis S (connu exactement) ;
-   - h = estimation du nombre de pas jusqu'à E : la distance de Manhattan
-     |x1 - x2| + |y1 - y2| (on ne peut se déplacer qu'en ligne droite,
-     donc h ne surestime jamais : A* trouve toujours le plus court chemin).
-   A* explore en général moins de cases que BFS, car il « vise » l'arrivée. */
 #include "solver.h"
 #include "structures.h"
 
 #include <stdlib.h>
 #include <stdint.h>
-/* Ce que l'on range dans le tas : une case et sa priorité f. */
+
 typedef struct
 {
    size_t indice;
    size_t f;
 } NoeudAStar;
 
-/* Fonction de comparaison donnée au tas (pointeur de fonction). */
 static int comparer_noeuds(const void *a, const void *b)
 {
    const NoeudAStar *na = (const NoeudAStar *)a;
@@ -30,7 +21,6 @@ static int comparer_noeuds(const void *a, const void *b)
    return 0;
 }
 
-/* Distance de Manhattan entre deux cases données par leurs indices. */
 static size_t heuristique(const Maze *maze, size_t i, size_t j)
 {
    size_t xi = i % maze->width;
