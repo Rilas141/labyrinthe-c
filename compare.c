@@ -1,4 +1,4 @@
-/* Comparaison des algorithmes de recherche (rendu final, P2).
+/* Comparaison des algorithmes de recherche (rendu final).
    Usage : ./compare [fichier1.txt fichier2.txt ...]
    Sans argument : les quatre fichiers du dossier exemples/.
 
@@ -16,8 +16,9 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define REPETITIONS 100000 /* un seul appel dure moins d'une milliseconde : \
-                            on le répète pour mesurer un temps moyen */
+/* Un seul appel est trop court pour clock() : on le répète pour mesurer
+   un temps moyen (clock() n'avance que par millisecondes sous Windows). */
+#define REPETITIONS 100000
 
 typedef struct
 {

@@ -1,14 +1,11 @@
 /* Recherche A* avec le tas générique.
-   Squelette : chaque fonction contient les étapes à coder.
-
    Idée : comme BFS, mais au lieu de sortir la case la plus ANCIENNE, on sort
    celle qui a le plus petit f = g + h, où :
    - g = nombre de pas depuis S (connu exactement) ;
    - h = estimation du nombre de pas jusqu'à E : la distance de Manhattan
      |x1 - x2| + |y1 - y2| (on ne peut se déplacer qu'en ligne droite,
      donc h ne surestime jamais : A* trouve toujours le plus court chemin).
-   A* explore en général BEAUCOUP MOINS de cases que BFS, car il « vise »
-   l'arrivée. C'est ce que la comparaison doit montrer. */
+   A* explore en général moins de cases que BFS, car il « vise » l'arrivée. */
 #include "solver.h"
 #include "structures.h"
 
@@ -24,9 +21,6 @@ typedef struct
 /* Fonction de comparaison donnée au tas (pointeur de fonction). */
 static int comparer_noeuds(const void *a, const void *b)
 {
-   /* Convertir a et b en const NoeudAStar *, puis renvoyer -1, 0 ou 1
-      selon leurs champs f. Attention : f est un size_t (non signé),
-      ne pas renvoyer a->f - b->f (le résultat ne peut pas être négatif). */
    const NoeudAStar *na = (const NoeudAStar *)a;
    const NoeudAStar *nb = (const NoeudAStar *)b;
    if (na->f < nb->f)
@@ -39,8 +33,6 @@ static int comparer_noeuds(const void *a, const void *b)
 /* Distance de Manhattan entre deux cases données par leurs indices. */
 static size_t heuristique(const Maze *maze, size_t i, size_t j)
 {
-   /* x = indice % largeur, y = indice / largeur pour chaque case.
-      Avec des size_t, calculer |a - b| comme (a > b ? a - b : b - a). */
    size_t xi = i % maze->width;
    size_t yi = i / maze->width;
    size_t xj = j % maze->width;

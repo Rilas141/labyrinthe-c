@@ -1,6 +1,4 @@
 /* Recherche en profondeur (DFS) avec la pile générique.
-   Squelette : chaque fonction contient les étapes à coder.
-
    Différence avec BFS : BFS range les cases à visiter dans une FILE (la plus
    ancienne sort d'abord : on avance par distance croissante, le chemin trouvé
    est le plus court). DFS les range dans une PILE (la plus récente sort
