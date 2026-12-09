@@ -1,3 +1,6 @@
+/* Tests du rendu final : structures generiques (pile, file, tas), DFS et A*.
+   Chaque test affiche OK ou ECHEC ; le programme renvoie EXIT_SUCCESS
+   seulement si les 5 tests sont OK. */
 #include "maze.h"
 #include "maze_io.h"
 #include "solver.h"
@@ -6,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/* Empiler 1 a 5 puis depiler doit donner 5, 4, 3, 2, 1. */
 static int test_pile(void)
 {
     Pile *p = pile_creer(sizeof(int));
@@ -28,6 +32,7 @@ static int test_pile(void)
     return ok;
 }
 
+/* Enfiler 1 a 5 puis defiler doit donner 1, 2, 3, 4, 5. */
 static int test_file(void)
 {
     File *f = file_creer(sizeof(int));
@@ -48,6 +53,7 @@ static int test_file(void)
     return ok;
 }
 
+/* Comparaison de deux int pour le tas : -1, 0 ou 1. */
 static int comparer_int(const void *a, const void *b)
 {
     int x = *(const int *)a;
@@ -55,6 +61,7 @@ static int comparer_int(const void *a, const void *b)
     return (x > y) - (x < y);
 }
 
+/* Inserer dans le desordre puis extraire doit rendre les valeurs triees. */
 static int test_tas(void)
 {
     Tas *t = tas_creer(sizeof(int), comparer_int);
@@ -77,6 +84,8 @@ static int test_tas(void)
     return ok;
 }
 
+/* Sur demo.txt : les trois chemins vont de S a E, A* est aussi court que BFS,
+   et DFS n'est jamais plus court que BFS. */
 static int test_algos_demo(void)
 {
     Maze m;
@@ -109,6 +118,7 @@ static int test_algos_demo(void)
     return ok;
 }
 
+/* Sur sans_chemin.txt : DFS et A* reussissent mais ne trouvent aucun chemin. */
 static int test_sans_chemin(void)
 {
     Maze m;

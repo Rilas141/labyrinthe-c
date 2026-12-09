@@ -340,7 +340,7 @@ static void animer_recherche(Application *appli)
         return;
     }
     Uint32 maintenant = SDL_GetTicks();
-    /* Le calcul BFS est deja termine. Ici on montre seulement son resultat.
+    /* La recherche (BFS, DFS ou A*) est deja terminee. Ici on montre seulement son resultat.
        La limite laisse du temps pour les evenements, meme a grande vitesse. */
     for (unsigned etapes = 0; etapes < 128 && maintenant - appli->derniere_etape >= appli->delai; ++etapes) {
         appli->derniere_etape += appli->delai;

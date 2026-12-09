@@ -1,3 +1,13 @@
+/* Comparaison des algorithmes de recherche (rendu final).
+   Usage : ./compare [fichier1.txt fichier2.txt ...]
+   Sans argument : les quatre fichiers du dossier exemples/.
+
+   Pour chaque labyrinthe et chaque algorithme, affiche une ligne :
+   fichier, algorithme, cases explorées, longueur du chemin, temps moyen.
+
+   Notion : tableau de pointeurs de fonctions (chapitre 13) — les trois
+   algorithmes ont la même signature, on peut donc les ranger dans un tableau
+   et les appeler dans une boucle. */
 #include "maze.h"
 #include "maze_io.h"
 #include "solver.h"
@@ -6,6 +16,8 @@
 #include <stdlib.h>
 #include <time.h>
 
+/* Un seul appel est trop court pour clock() : on le répète pour mesurer
+   un temps moyen (clock() n'avance que par millisecondes sous Windows). */
 #define REPETITIONS 100000
 
 typedef struct
@@ -20,6 +32,7 @@ static const Algorithme ALGORITHMES[] = {
     {"A*", solver_astar}};
 static const size_t NB_ALGORITHMES = sizeof(ALGORITHMES) / sizeof(ALGORITHMES[0]);
 
+/* Lance un algorithme sur un labyrinthe et affiche une ligne du tableau. */
 static void comparer_un(const char *fichier, const Maze *maze, const Algorithme *algo)
 {
    SolverResult r;
@@ -63,7 +76,8 @@ int main(int argc, char *argv[])
        "exemples/simple.txt",
        "exemples/demo.txt",
        "exemples/sans_chemin.txt",
-       "exemples/grand.txt"
+       "exemples/grand.txt" /* grande grille ouverte : c'est là que les
+                               différences entre algorithmes se voient */
    };
 
    const char **fichiers;

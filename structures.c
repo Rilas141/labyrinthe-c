@@ -1,13 +1,20 @@
+/* Structures de données génériques : pile, file et tas.
+   Elles ne connaissent pas le type de leurs éléments, seulement leur
+   taille en octets : un élément est copié octet par octet avec memcpy. */
 #include "structures.h"
 
 #include <stdlib.h>
 #include <string.h>
 
+/* Adresse de l'élément d'indice i dans un bloc d'éléments de taille t.
+   On passe par unsigned char * car on ne peut pas faire de calcul sur un void *. */
 static void *adresse(void *donnees, size_t i, size_t t)
 {
     return (unsigned char *)donnees + i * t;
 }
 
+/* Agrandit un bloc pour qu'il contienne au moins nombre + 1 éléments.
+   Renvoie false si realloc échoue (le bloc d'origine reste alors valide). */
 static bool agrandir(void **donnees, size_t *capacite, size_t nombre, size_t t)
 {
     if (nombre < *capacite)
@@ -24,6 +31,10 @@ static bool agrandir(void **donnees, size_t *capacite, size_t nombre, size_t t)
     *capacite = nouvelle_capacite;
     return true;
 }
+
+/* ===================================================================== */
+/*                                 PILE                                  */
+/* ===================================================================== */
 
 Pile *pile_creer(size_t taille_element)
 {
@@ -75,6 +86,13 @@ void pile_liberer(Pile **pile)
         *pile = NULL;
     }
 }
+
+/* ===================================================================== */
+/*                                 FILE                                  */
+/* ===================================================================== */
+/* Comme la file du BFS de solver.c : on écrit à l'indice queue et on lit
+   à l'indice tete. Les cases déjà lues ne sont pas réutilisées (simple,
+   et suffisant ici : chaque case du labyrinthe n'entre qu'une fois). */
 
 File *file_creer(size_t taille_element)
 {
@@ -128,6 +146,15 @@ void file_liberer(File **file)
     }
 }
 
+/* ===================================================================== */
+/*                                  TAS                                  */
+/* ===================================================================== */
+/* Tas minimum rangé dans un tableau : pour la case i,
+   parent = (i - 1) / 2, enfant gauche = 2 * i + 1, enfant droit = 2 * i + 2.
+   La règle : chaque parent est <= à ses enfants (selon comparer),
+   donc le plus petit élément est toujours à l'indice 0. */
+
+/* Échange les éléments i et j, octet par octet (aucune allocation). */
 static void echanger(Tas *tas, size_t i, size_t j)
 {
     unsigned char *a = adresse(tas->donnees, i, tas->taille_element);
