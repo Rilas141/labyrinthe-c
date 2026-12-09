@@ -30,9 +30,6 @@ Rendu final :
 - `test_p2.c` : tests des structures generiques, de DFS et de A*.
 - `exemples/grand.txt` : grande grille ouverte pour la comparaison.
 
-Les fichiers du moteur et `test_solver.c` restent ceux de la branche
-`moteur-bfs`.
-
 ## Moteur (Fathnel)
 
 ### Representation de la grille
@@ -194,11 +191,11 @@ lignes sont espacees de 3/4 de case pour que les pointes s'emboitent.
 estime la ligne et la colonne, puis garde la case dont le centre est le
 plus proche.
 
-Les voisins hexagonaux (6 au lieu de 4) sont la partie de Fathnel dans
-`maze_neighbors` : en attendant, la recherche utilise les 4 voisins carres.
-Avec ce decalage (lignes impaires decalees a droite), les voisins de
-(x, y) sont (x-1, y) et (x+1, y), puis, sur les lignes y-1 et y+1 :
-(x-1) et x si y est pair, x et (x+1) si y est impair.
+Les voisins hexagonaux (6 au lieu de 4) n'ont pas ete realises dans
+`maze_neighbors` : en mode hexagonal, la recherche utilise toujours les
+4 voisins de la grille carree. Avec ce decalage (lignes impaires decalees a
+droite), les voisins de (x, y) seraient (x-1, y) et (x+1, y), puis, sur les
+lignes y-1 et y+1 : (x-1) et x si y est pair, x et (x+1) si y est impair.
 
 ### Barre d'outils
 

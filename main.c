@@ -9,9 +9,7 @@
 #include "render.h"
 #include "solver.h"
 
-/* Algorithmes proposes par le bouton ALGO.
-   Seul BFS est branche ; DFS et A* seront ajoutes par Fathnel
-   dans lancer_recherche(). */
+/* Algorithmes proposes par le bouton ALGO. */
 typedef enum {
     ALGO_BFS,
     ALGO_DFS,
@@ -111,7 +109,7 @@ static void lancer_recherche(Application *appli)
     appli->animation = true;
     appli->derniere_etape = SDL_GetTicks();
     if (appli->hexa) {
-        changer_message(appli, "Recherche lancee. En hexagonal, les 6 voisins arriveront avec le code de Fathnel.");
+        changer_message(appli, "Affichage hexagonal : la recherche utilise encore les 4 voisins de la grille carree.");
     } else {
         changer_message(appli, "Recherche : exploration en bleu, puis chemin en jaune.");
     }
