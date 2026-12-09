@@ -14,7 +14,9 @@ chargement d'un labyrinthe au format texte.
 - `maze_io.c/h` : sauvegarde et chargement.
 - `test_solver.c` : tests du moteur fournis sur la branche moteur-bfs.
 - `render.c/h` : affichage SDL, boutons, grille et couleurs.
-- `editor.c/h` : conversion des clics en cases et edition.
+- `editor.c/h` : conversion des clics en cases (carrees ou hexagonales) et edition.
+- `generator.c/h` : generation automatique (Kruskal + Union-Find, zones).
+- `test_generator.c` : tests de la generation.
 - `main.c` : boucle des evenements, animation et integration des modules.
 - `Makefile` : compilation de l'application et des tests.
 
@@ -152,10 +154,63 @@ Ce que montre `grand.txt` :
   (remontee et descente dans le tas, calcul de `h`). L'avantage d'A* grandit
   avec la taille du labyrinthe.
 
+## Interface (Ghilas)
+
+### Generation automatique : Kruskal + Union-Find (`generator.c`)
+
+1. Toute la grille devient mur, puis on creuse les "salles" : les cases dont
+   x et y sont impairs. Une grille impaire (31 x 21) est ideale.
+2. On liste les murs qui separent deux salles voisines (a droite et en
+   dessous), puis on les melange (melange de Fisher-Yates).
+3. Pour chaque mur, dans cet ordre : si les deux salles ne sont pas encore
+   reliees, on casse le mur et on fusionne leurs ensembles.
+4. Pour savoir si deux salles sont deja reliees, on utilise l'Union-Find :
+   un tableau `parent`, chaque salle remonte de parent en parent jusqu'a sa
+   racine (`uf_trouver`), deux salles reliees ont la meme racine. Pour
+   fusionner deux ensembles (`uf_unir`), on accroche une racine sous l'autre.
+5. Resultat : un labyrinthe "parfait", un seul chemin entre deux salles,
+   aucune zone fermee. S est place en haut a gauche, E en bas a droite.
+
+### Zones avec points de sortie
+
+La grille est decoupee en rectangles (2 x 2 pour 31 x 21, jusqu'a 4 x 4).
+Chaque mur sait s'il est sur une frontiere entre deux zones. Kruskal se
+fait en deux boucles avec le meme Union-Find :
+
+- premiere boucle : on ne casse que les murs a l'interieur des zones,
+  chaque zone devient un petit labyrinthe a elle ;
+- deuxieme boucle : on casse les murs de frontiere qui relient deux
+  ensembles differents. Ce sont les points de sortie (en violet). Il y en a
+  exactement nombre de zones - 1 et tout le labyrinthe reste relie.
+
+La meme graine donne toujours le meme labyrinthe.
+
+### Cellules hexagonales (affichage)
+
+Une ligne sur deux est decalee d'une demi-case vers la droite, et deux
+lignes sont espacees de 3/4 de case pour que les pointes s'emboitent.
+`hexagone()` calcule les 6 sommets de l'hexagone et le dessine avec
+`filledPolygonRGBA` de SDL_gfx (vu en cours). Pour un clic, `editor.c`
+estime la ligne et la colonne, puis garde la case dont le centre est le
+plus proche.
+
+Les voisins hexagonaux (6 au lieu de 4) sont la partie de Fathnel dans
+`maze_neighbors` : en attendant, la recherche utilise les 4 voisins carres.
+Avec ce decalage (lignes impaires decalees a droite), les voisins de
+(x, y) sont (x-1, y) et (x+1, y), puis, sur les lignes y-1 et y+1 :
+(x-1) et x si y est pair, x et (x+1) si y est impair.
+
+### Barre d'outils
+
+Trois lignes de boutons : outils et vitesse, recherche et fichiers, puis
+algorithme, generation, zones, hexagones et taille. Le bouton ALGO fait
+defiler BFS, DFS et A* ; les trois sont branches dans `lancer_recherche()`
+de `main.c`.
+
 ## MSYS2 UCRT64
 
 ```bash
-pacman -S --needed make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-SDL
+pacman -S --needed make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-SDL mingw-w64-ucrt-x86_64-SDL_gfx
 make
 ./labyrinthe.exe exemples/demo.txt
 make test
@@ -165,7 +220,7 @@ make test
 
 ```bash
 sudo apt update
-sudo apt install build-essential libsdl1.2-dev valgrind
+sudo apt install build-essential libsdl1.2-dev libsdl-gfx1.2-dev valgrind
 make
 ./labyrinthe exemples/demo.txt
 make test
@@ -179,7 +234,12 @@ make valgrind
 | Boutons 1 a 4 | Mur, gomme, depart S, arrivee E |
 | Clic gauche maintenu | Dessiner ou effacer |
 | Clic droit | Effacer une case |
-| B | Lancer BFS : exploration bleue, chemin jaune |
+| B | Lancer la recherche : exploration bleue, chemin jaune |
+| A | Changer d'algorithme (BFS, DFS, A*) |
+| G | Generer un labyrinthe (Kruskal) |
+| Z | Generer un labyrinthe en zones (sorties en violet) |
+| H | Affichage carre / hexagonal |
+| T | Changer la taille de la grille (15x11 a 101x69) |
 | Espace | Pause / reprise de l'animation |
 | + / - | Accelerer / ralentir |
 | R | Vider la grille |
@@ -233,6 +293,9 @@ l'animation (Espace) et de la sauvegarde puis du rechargement de la grille
 
 Realise pour le rendu final cote moteur : structures generiques (pile, file,
 tas), DFS, A*, comparaison des algorithmes et tests.
+
+Realise cote interface (Ghilas) : generation Kruskal + Union-Find, zones
+avec points de sortie, barre d'outils complete, affichage hexagonal.
 
 Non realise cote moteur : voisins hexagonaux, portes et cles, extensions
 chargees en bibliotheques dynamiques.
