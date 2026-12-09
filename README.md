@@ -301,3 +301,103 @@ References d'installation et API :
 - https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-SDL
 - https://packages.ubuntu.com/libsdl1.2-dev
 - https://www.libsdl.org/release/SDL-1.2.15/docs/html/sdlpollevent.html
+
+## Rapport
+
+### Depot git
+
+https://github.com/Rilas141/labyrinthe-c
+
+Chacun a commite son propre travail avec son compte : l'historique (`git log`)
+montre qui a fait quoi, branche par branche.
+
+### Organisation et planning
+
+La roadmap (rendue le 21/10) classait les fonctionnalites en trois niveaux :
+P1 pour le prototype du 18/11, P2 pour le rendu final du 09/12, P3 si le temps
+le permettait. Le projet a ete coupe en deux parties pour que chacun puisse
+presenter son propre code : Fathnel le moteur (structure du labyrinthe,
+recherches, sauvegarde), Ghilas l'interface (fenetre SDL, affichage, editeur,
+generation). `maze.h` a ete ecrit en premier, ensemble : une fois fixe, chacun
+pouvait avancer sans attendre l'autre.
+
+| Etape | Branche | Auteur | Fusion dans `main` |
+|---|---|---|---|
+| Structure du labyrinthe (`maze.h`, `maze.c`) | `main` | Ghilas, avec Fathnel | 01/11 |
+| Moteur du prototype : voisins, BFS, sauvegarde, tests | `moteur-bfs` | Fathnel | 17/11 (PR #1) |
+| Interface du prototype : fenetre, editeur, animation | `interface-sdl` | Ghilas | 17/11 (PR #1) |
+| Moteur final : pile, file, tas, DFS, A*, comparaison | `moteur-p2` | Fathnel | 09/12 (PR #2) |
+| Interface finale : generation, zones, hexagones, barre d'outils | `version-finale` | Ghilas | 09/12 (PR #2) |
+
+Le planning du prototype a ete tenu. Celui du rendu final a glisse : les
+fonctionnalites P2 prevues entre le 19/11 et le 02/12 ont ete realisees les
+08 et 09/12, a cause des autres controles de la periode (CC de C, d'algorithmique,
+de securite et de Go). Les deux parties ont donc ete assemblees le jour du rendu.
+
+### Objectifs de la roadmap
+
+| Fonctionnalite | Priorite | Qui | Etat |
+|---|---|---|---|
+| Fenetre SDL, affichage de la grille, editeur a la souris | P1 | Ghilas | fait |
+| Structure du labyrinthe et acces aux voisins | P1 | Fathnel | fait |
+| BFS avec cases explorees et chemin | P1 | Fathnel | fait |
+| Sauvegarde et chargement (fichier texte) | P1 | Fathnel | fait |
+| Makefile, README, MSYS2 et Ubuntu | P1 | les deux | fait |
+| Barre d'outils | P2 | Ghilas | fait |
+| Pile, file et tas generiques (`void *`, pointeurs de fonctions) | P2 | Fathnel | fait |
+| DFS et A* | P2 | Fathnel | fait |
+| Comparaison des algorithmes | P2 | Fathnel | fait |
+| Generation Kruskal + Union-Find, zones avec sorties | P2 | Ghilas | fait |
+| Cellules hexagonales | P2 | Ghilas / Fathnel | affichage fait, voisins hexagonaux non faits |
+| Portes et cles | P2 | Fathnel | non fait |
+| Extensions `.so` / `.dll` | P2 | Fathnel | non fait |
+| Statistiques avec SDL_ttf | P3 | Ghilas | remplace par un texte dessine a la main |
+
+### Difficultes communes
+
+- Outils sous Windows : SDL 1.2 et SDL_gfx sont installes dans MSYS2 MINGW64,
+  mais Git ne l'est pas. On compile donc dans le terminal MINGW64 et on utilise
+  Git depuis PowerShell. `make` echoue dans PowerShell (`sdl-config` absent).
+- Deux systemes : le projet doit compiler sous MSYS2 et sous Ubuntu. Le
+  Makefile choisit les options selon le systeme (extension `.exe`,
+  options donnees par `sdl-config`).
+- Assemblage tardif : les deux parties du rendu final ont ete fusionnees le
+  09/12. Comme les trois recherches ont la meme signature et remplissent le
+  meme `SolverResult`, l'interface a pu les brancher sans modifier le moteur.
+
+### Partie individuelle : Fathnel
+
+**Organisation du code.** Le moteur est decoupe en modules qui ne dependent
+pas de SDL : `maze` (la grille), `solver` (BFS), `structures` (pile, file, tas),
+`solver_dfs`, `solver_astar` et `maze_io` (fichiers). On peut donc les tester
+sans fenetre (`test_solver`, `test_p2`) et les compiler sur n'importe quelle
+machine. Notions du cours utilisees : structures et enumerations (`Maze`,
+`MazeCellType`, `SolverResult`), modules et en-tetes, allocation dynamique
+(`malloc`, `calloc`, `realloc`), fichiers (`fopen`, `fprintf`, `fgetc`),
+genericite avec `void *`, `memcpy` et pointeurs de fonctions (fonction de
+comparaison du tas, tableau `ALGORITHMES` de `compare.c`).
+
+**Fonctionnalites et optimisations.** Les structures generiques s'agrandissent
+en doublant leur capacite, pour ne pas appeler `realloc` a chaque ajout. Le tas
+trouve le plus petit element en temps constant et l'ajoute ou le retire en un
+nombre d'etapes proportionnel au logarithme du nombre d'elements. A* utilise la
+distance de Manhattan, qui ne surestime jamais la vraie distance : il trouve le
+plus court chemin comme BFS, en explorant un tiers de cases en moins sur
+`grand.txt`. La reconstruction du chemin est ecrite une seule fois et partagee
+par DFS et A*. La comparaison montre aussi la limite d'A* : chaque case lui
+coute plus cher, il est donc plus lent que BFS sur ces grilles.
+
+**Difficultes.** Les pointeurs generiques (`void *`, calcul d'adresse octet
+par octet avec `unsigned char *`, pointeurs de pointeurs pour liberer) et le
+tas (un arbre range dans un tableau, ou il faut faire remonter ou descendre un
+element). Je les ai depassees en avancant petit a petit, une fonction a la
+fois, avec un test pour chaque structure (`test_pile`, `test_file`,
+`test_tas`) avant de m'en servir dans DFS et A*.
+
+**Lien avec la formation.** Le projet reprend le cours de langage C (structures,
+modules, fichiers, genericite et pointeurs de fonctions), le cours
+d'algorithmique (parcours en largeur et en profondeur, files et piles, complexite)
+et le cours de Git (branches, Pull Requests, historique par auteur).
+J'ai beaucoup aime ce projet, en particulier le travail en equipe avec Git,
+l'ecriture d'un code generique reutilisable et la comparaison des algorithmes,
+qui montre concretement ce que la theorie annonce.
